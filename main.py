@@ -1,3 +1,4 @@
+
 import csv
 import time
 
@@ -8,7 +9,7 @@ from parallel import parallel_multiply
 
 if __name__ == "__main__":
 
-    n = 400
+    n = 800
     runs = 3
 
     processes_list = [1, 2, 4, 8]
@@ -77,23 +78,45 @@ if __name__ == "__main__":
 
                 # Check correctness
                 if C_seq != C_par:
-                    print("ERROR: Results are not equal!")
-                    break
+                    raise ValueError("Sequential and Parallel results are not equal!")
 
-            else:
-                avg_parallel = sum(parallel_times) / runs
+            avg_parallel = sum(parallel_times) / runs
 
-                # Calculate speedup and efficiency
-                speedup = avg_sequential / avg_parallel
-                efficiency = speedup / processes
+            # Sequential Speedup
+            sequential_speedup = avg_sequential / avg_parallel
 
-                results.append((
-                    processes,
-                    chunksize,
-                    avg_parallel,
-                    speedup,
-                    efficiency
-                ))
+            results.append({
+                "processes": processes,
+                "chunksize": chunksize,
+                "parallel_avg": avg_parallel,
+                "sequential_speedup": sequential_speedup
+            })
+
+    # =================================
+    # Calculate Parallel Speedup & Efficiency
+    # =================================
+
+    for chunk in chunksizes:
+
+        # Parallel execution with one process as baseline
+        baseline = next(
+            result["parallel_avg"]
+            for result in results
+            if result["processes"] == 1
+            and result["chunksize"] == chunk
+        )
+
+        for result in results:
+
+            if result["chunksize"] == chunk:
+
+                p = result["processes"]
+
+                parallel_speedup = baseline / result["parallel_avg"]
+                efficiency = parallel_speedup / p
+
+                result["parallel_speedup"] = parallel_speedup
+                result["efficiency"] = efficiency
 
     # =================================
     # Final Results
@@ -104,18 +127,26 @@ if __name__ == "__main__":
     print(f"Sequential Average: {avg_sequential:.6f} seconds")
 
     print(
-        "\nProcesses | Chunksize | Parallel Avg | Speedup | Efficiency"
+        "\nProcesses | Chunksize | Parallel Avg | "
+        "Seq Speedup | Par Speedup | Efficiency"
     )
 
-    for p, chunk, avg, speedup, efficiency in results:
+    for result in results:
 
         print(
-            f"{p:^9} | {chunk:^9} | "
-            f"{avg:^12.6f} | {speedup:^7.3f} | "
-            f"{efficiency:^10.3f}"
+            f"{result['processes']:^9} | "
+            f"{result['chunksize']:^9} | "
+            f"{result['parallel_avg']:^12.6f} | "
+            f"{result['sequential_speedup']:^11.3f} | "
+            f"{result['parallel_speedup']:^11.3f} | "
+            f"{result['efficiency']:^10.3f}"
         )
-    # Save results to CSV
-    with open("results.csv", "w", newline="") as file:
+
+    # =================================
+    # Save Results to CSV
+    # =================================
+
+    with open("results_800.csv", "w", newline="") as file:
 
         writer = csv.writer(file)
 
@@ -124,19 +155,21 @@ if __name__ == "__main__":
             "Chunksize",
             "Sequential Average",
             "Parallel Average",
-            "Speedup",
+            "Sequential Speedup",
+            "Parallel Speedup",
             "Efficiency"
         ])
 
-        for p, chunk, avg, speedup, efficiency in results:
+        for result in results:
 
             writer.writerow([
-                p,
-                chunk,
+                result["processes"],
+                result["chunksize"],
                 avg_sequential,
-                avg,
-                speedup,
-                efficiency
+                result["parallel_avg"],
+                result["sequential_speedup"],
+                result["parallel_speedup"],
+                result["efficiency"]
             ])
 
     print("\nResults saved successfully in results.csv")
