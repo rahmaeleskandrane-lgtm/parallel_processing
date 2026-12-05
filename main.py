@@ -19,20 +19,17 @@ if __name__ == "__main__":
     A = generate_matrix(n, seed=42)
     B = generate_matrix(n, seed=100)
 
-    # =================================
     # Sequential Execution
-    # =================================
-
     sequential_times = []
 
     print("Running Sequential Multiplication...")
 
     for run in range(runs):
-
         start = time.perf_counter()
-        C_seq = sequential_multiply(A, B)
-        elapsed = time.perf_counter() - start
 
+        C_seq = sequential_multiply(A, B)
+
+        elapsed = time.perf_counter() - start
         sequential_times.append(elapsed)
 
         print(f"Sequential Run {run + 1}: {elapsed:.6f} seconds")
@@ -41,10 +38,7 @@ if __name__ == "__main__":
 
     print(f"\nAverage Sequential Time: {avg_sequential:.6f} seconds")
 
-    # =================================
     # Parallel Execution
-    # =================================
-
     print("\nRunning Parallel Experiments...")
 
     results = []
@@ -69,6 +63,18 @@ if __name__ == "__main__":
                 elapsed = time.perf_counter() - start
                 parallel_times.append(elapsed)
 
+                # Verify Sequential and Parallel results
+                max_error = max(
+                    abs(C_seq[i][j] - C_par[i][j])
+                    for i in range(n)
+                    for j in range(n)
+                )
+
+                if max_error >= 1e-6:
+                    raise ValueError(
+                        "Sequential and Parallel results are not equal!"
+                    )
+
                 print(
                     f"Processes: {processes}, "
                     f"Chunksize: {chunksize}, "
@@ -76,59 +82,34 @@ if __name__ == "__main__":
                     f"Time: {elapsed:.6f} seconds"
                 )
 
-                # Check correctness
-                if C_seq != C_par:
-                    raise ValueError("Sequential and Parallel results are not equal!")
-
             avg_parallel = sum(parallel_times) / runs
-
-            # Sequential Speedup
-            sequential_speedup = avg_sequential / avg_parallel
 
             results.append({
                 "processes": processes,
                 "chunksize": chunksize,
-                "parallel_avg": avg_parallel,
-                "sequential_speedup": sequential_speedup
+                "parallel_avg": avg_parallel
             })
 
-    # =================================
-    # Calculate Parallel Speedup & Efficiency
-    # =================================
+    # Calculate Speedup and Efficiency using instructor's formulas
+    for result in results:
 
-    for chunk in chunksizes:
+        p = result["processes"]
 
-        # Parallel execution with one process as baseline
-        baseline = next(
-            result["parallel_avg"]
-            for result in results
-            if result["processes"] == 1
-            and result["chunksize"] == chunk
-        )
+        sequential_speedup = avg_sequential / result["parallel_avg"]
 
-        for result in results:
+        efficiency = sequential_speedup / p
 
-            if result["chunksize"] == chunk:
+        result["sequential_speedup"] = sequential_speedup
+        result["efficiency"] = efficiency
 
-                p = result["processes"]
-
-                parallel_speedup = baseline / result["parallel_avg"]
-                efficiency = parallel_speedup / p
-
-                result["parallel_speedup"] = parallel_speedup
-                result["efficiency"] = efficiency
-
-    # =================================
-    # Final Results
-    # =================================
-
+    # Print Final Results
     print("\n========== FINAL RESULTS ==========")
 
     print(f"Sequential Average: {avg_sequential:.6f} seconds")
 
     print(
         "\nProcesses | Chunksize | Parallel Avg | "
-        "Seq Speedup | Par Speedup | Efficiency"
+        "Speedup | Efficiency"
     )
 
     for result in results:
@@ -137,16 +118,14 @@ if __name__ == "__main__":
             f"{result['processes']:^9} | "
             f"{result['chunksize']:^9} | "
             f"{result['parallel_avg']:^12.6f} | "
-            f"{result['sequential_speedup']:^11.3f} | "
-            f"{result['parallel_speedup']:^11.3f} | "
+            f"{result['sequential_speedup']:^7.3f} | "
             f"{result['efficiency']:^10.3f}"
         )
 
-    # =================================
     # Save Results to CSV
-    # =================================
+    filename = f"results3_{n}.csv"
 
-    with open("results_800.csv", "w", newline="") as file:
+    with open(filename, "w", newline="") as file:
 
         writer = csv.writer(file)
 
@@ -156,7 +135,6 @@ if __name__ == "__main__":
             "Sequential Average",
             "Parallel Average",
             "Sequential Speedup",
-            "Parallel Speedup",
             "Efficiency"
         ])
 
@@ -168,8 +146,7 @@ if __name__ == "__main__":
                 avg_sequential,
                 result["parallel_avg"],
                 result["sequential_speedup"],
-                result["parallel_speedup"],
                 result["efficiency"]
             ])
 
-    print("\nResults saved successfully in results.csv")
+    print(f"\nResults saved successfully in {filename}")
