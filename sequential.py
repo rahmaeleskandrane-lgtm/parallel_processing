@@ -1,10 +1,18 @@
 def sequential_multiply(A, B):
     n = len(A)
-    C = [[0 for _ in range(n)] for _ in range(n)]
+    C = []
 
-    for i in range(n):
+    for row in A:
+        result = []
+
         for j in range(n):
+            total = 0
+
             for k in range(n):
-                C[i][j] += A[i][k] * B[k][j]
+                total += row[k] * B[k][j]
+
+            result.append(total)
+
+        C.append(result)
 
     return C

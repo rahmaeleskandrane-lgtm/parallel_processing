@@ -62,11 +62,11 @@ def plot_speedup(n):
     plt.legend()
     plt.tight_layout()
 
-    plt.savefig(f"speedup_{n}.png", dpi=300)
+    plt.savefig(f"speedup2_{n}.png", dpi=300)
 
     plt.show()
 
-    print(f"Graph saved as speedup_{n}.png")
+    print(f"Graph saved as speedup2_{n}.png")
 
 
 if __name__ == "__main__":
