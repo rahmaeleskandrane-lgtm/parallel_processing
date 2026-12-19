@@ -7,6 +7,7 @@ from sequential import sequential_multiply
 from parallel import parallel_multiply
 
 
+
 if __name__ == "__main__":
 
     runs = 3
@@ -126,7 +127,7 @@ if __name__ == "__main__":
             )
 
         # Save Results to CSV
-        filename = f"results7_{n}.csv"
+        filename = f"final_results_{n}.csv"
 
         with open(filename, "w", newline="") as file:
 
@@ -153,3 +154,4 @@ if __name__ == "__main__":
                 ])
 
         print(f"\nResults saved successfully in {filename}")
+       

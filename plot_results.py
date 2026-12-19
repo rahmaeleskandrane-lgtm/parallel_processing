@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 
 def plot_speedup(n):
 
-    filename = f"results3_{n}.csv"
+    filename = f"final_results_{n}.csv"
 
     processes_list = [1, 2, 4, 8]
     chunksizes = [1, 10]
@@ -62,11 +62,11 @@ def plot_speedup(n):
     plt.legend()
     plt.tight_layout()
 
-    plt.savefig(f"speedup2_{n}.png", dpi=300)
+    plt.savefig(f"final_speedup_{n}.png", dpi=300)
 
     plt.show()
 
-    print(f"Graph saved as speedup2_{n}.png")
+    print(f"Graph saved as final_speedup_{n}.png")
 
 
 if __name__ == "__main__":
